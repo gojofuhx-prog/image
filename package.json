@@ -1,0 +1,12 @@
+{
+  "name": "image-upscaler-pro",
+  "version": "1.0.0",
+  "description": "Zero-dependency Image Upscaler Pro Web — powered by @cyber_bot01",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "author": "@cyber_bot01",
+  "license": "MIT"
+}
