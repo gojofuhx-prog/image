@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Upscaler Pro 3D — @cyber_bot01</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E✨%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- 3D background canvas -->
+  <canvas id="bg3d"></canvas>
+
+  <!-- mouse-following glow -->
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <!-- animated gradient blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- top nav -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-icon">
+          <span class="cube">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </span>
+        </span>
+        <span class="brand-text">
+          Upscaler <em>Pro</em>
+        </span>
+      </a>
+      <div class="nav-meta">
+        <div class="status-pill">
+          <span class="pulse"></span> Live
+        </div>
+        <div class="credit-pill">
+          <span class="bolt">⚡</span>
+          <span><strong>@cyber_bot01</strong></span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- hero -->
+  <header class="hero">
+    <div class="hero-badge">
+      <span class="dot"></span> Powered by @cyber_bot01
+    </div>
+    <h1 class="hero-title">
+      <span class="line">Upscale your</span>
+      <span class="line gradient-text">images in <em>4K</em></span>
+      <span class="line">with neural AI ✨</span>
+    </h1>
+    <p class="hero-sub">Drop a photo. Pick a scale. Get a crisper, sharper result in seconds — no signup, no watermark, just pure pixels.</p>
+  </header>
+
+  <!-- main 3D card -->
+  <main class="stage" id="stage">
+    <div class="card-3d" id="card3d">
+      <div class="card-face card-front">
+        <!-- upload zone -->
+        <section class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden />
+          <div class="drop-inner" id="dropInner">
+            <div class="drop-3d-icon">
+              <div class="ring r1"></div>
+              <div class="ring r2"></div>
+              <div class="ring r3"></div>
+              <div class="drop-emoji">📤</div>
+            </div>
+            <h2>Drop your image here</h2>
+            <p>or <span class="link">click to browse</span></p>
+            <div class="chips">
+              <span class="chip">PNG</span>
+              <span class="chip">JPG</span>
+              <span class="chip">WEBP</span>
+              <span class="chip">≤ 15 MB</span>
+            </div>
+          </div>
+          <div class="preview" id="preview" hidden>
+            <img id="previewImg" alt="preview" />
+            <button class="remove-btn" id="removeBtn" type="button" aria-label="Remove">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <div class="preview-shine"></div>
+          </div>
+        </section>
+
+        <!-- controls -->
+        <div class="controls">
+          <div class="scale-group">
+            <span class="label">Upscale Factor</span>
+            <div class="scale-buttons">
+              <button class="scale-btn" data-scale="2x" type="button">
+                <span class="scale-num">2</span><span class="scale-x">×</span>
+              </button>
+              <button class="scale-btn active" data-scale="4x" type="button">
+                <span class="scale-num">4</span><span class="scale-x">×</span>
+                <span class="scale-glow"></span>
+              </button>
+            </div>
+          </div>
+
+          <button id="upscaleBtn" class="cta" type="button" disabled>
+            <span class="cta-bg"></span>
+            <span class="cta-content">
+              <span class="cta-text">✨ Upscale Now</span>
+              <span class="cta-arrow">→</span>
+              <span class="cta-spinner"></span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- result section -->
+    <section class="result" id="resultCard" hidden>
+      <div class="result-head">
+        <div>
+          <h2><span class="party">🎉</span> All done!</h2>
+          <p class="muted">Your image is now crisper, sharper, more beautiful.</p>
+        </div>
+        <div class="result-meta">
+          <div class="meta-pill">
+            <span>⏱</span> <span id="tookTime">0 ms</span>
+          </div>
+          <div class="meta-pill accent">
+            <span>📐</span> <span id="scaleBadge">4×</span>
+          </div>
+          <div class="meta-pill success">
+            <span>💎</span> <span id="remainingCredits">— credits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="compare">
+        <figure class="cmp-card" data-side="before">
+          <div class="cmp-frame">
+            <img id="resultOriginal" alt="original" />
+            <div class="cmp-shine"></div>
+          </div>
+          <figcaption><span class="dot dot-red"></span> Before</figcaption>
+        </figure>
+
+        <div class="vs">
+          <div class="vs-line"></div>
+          <div class="vs-badge">VS</div>
+          <div class="vs-line"></div>
+        </div>
+
+        <figure class="cmp-card" data-side="after">
+          <div class="cmp-frame">
+            <img id="resultUpscaled" alt="upscaled" />
+            <div class="cmp-shine"></div>
+            <div class="cmp-glow"></div>
+          </div>
+          <figcaption><span class="dot dot-green"></span> After <span class="badge" id="scaleBadge2">4×</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="result-actions">
+        <a id="downloadLink" class="cta cta-small" href="#" download target="_blank" rel="noopener">
+          <span class="cta-bg"></span>
+          <span class="cta-content">
+            <span class="cta-text">⬇️ Download Upscaled</span>
+          </span>
+        </a>
+        <button id="newBtn" class="ghost" type="button">
+          <span>🔁 Try Another</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- error -->
+    <section class="error-card" id="errorCard" hidden>
+      <div class="err-icon">⚠️</div>
+      <div>
+        <h3>Something broke</h3>
+        <p id="errorMsg">—</p>
+      </div>
+      <button id="errorDismiss" class="ghost" type="button">Dismiss</button>
+    </section>
+
+    <!-- features row -->
+    <section class="features">
+      <div class="feat" style="--d:0">
+        <div class="feat-icon">⚡</div>
+        <h4>Lightning Fast</h4>
+        <p>Average processing under 8 seconds</p>
+      </div>
+      <div class="feat" style="--d:1">
+        <div class="feat-icon">🔒</div>
+        <h4>Private</h4>
+        <p>Files auto-deleted after processing</p>
+      </div>
+      <div class="feat" style="--d:2">
+        <div class="feat-icon">🎨</div>
+        <h4>Lossless 4×</h4>
+        <p>Neural AI upscale without quality loss</p>
+      </div>
+      <div class="feat" style="--d:3">
+        <div class="feat-icon">💸</div>
+        <h4>Free</h4>
+        <p>No signup, no watermark, no credit card</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Crafted with <span class="heart">♥</span> by <strong>@cyber_bot01</strong> · Image Upscaler Pro v2.0 · 3D Edition</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
